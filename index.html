@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rungta EventHub — Official Campus Event Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Official Top Bar -->
+  <div class="top-strip">
+    <span>Rungta International Skills University • Kohka, Bhilai</span>
+    <span>Official Campus Event Management Portal</span>
+  </div>
+
+  <!-- Main Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="logo-crest">RU</div>
+      <div>
+        <h1>Rungta EventHub</h1>
+        <span class="subtitle">Student &amp; Faculty Event Management System</span>
+      </div>
+    </div>
+
+    <div class="role-switcher" role="tablist">
+      <button id="btn-role-participant" class="role-btn active" onclick="switchRole('participant')">
+        Student / Participant
+      </button>
+      <button id="btn-role-admin" class="role-btn" onclick="switchRole('admin')">
+        Faculty / Organiser
+      </button>
+    </div>
+
+    <button id="btn-reset-demo" class="btn-ghost" title="Reset sample data" onclick="resetDemoData()">
+      Reset Demo
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- ==================== PARTICIPANT VIEW ==================== -->
+    <section id="view-participant" class="view active">
+      <div class="hero-banner">
+        <div>
+          <span class="hero-tag">CAMPUS LIFE AT RUNGTA</span>
+          <h2>Discover &amp; Register for Campus Events</h2>
+          <p>Explore hackathons, technical workshops, cultural fests, and sports meets across Rungta University. Register in one click and get your instant QR entry pass.</p>
+        </div>
+        <div class="sub-tabs">
+          <button id="ptab-explore" class="tab-btn active" onclick="switchParticipantTab('explore')">
+            Explore Events
+          </button>
+          <button id="ptab-my-regs" class="tab-btn" onclick="switchParticipantTab('my-regs')">
+            My Passes &amp; Notices
+          </button>
+        </div>
+      </div>
+
+      <!-- Explore Events Panel -->
+      <div id="panel-explore" class="panel active">
+        <div class="toolbar">
+          <input
+            type="text"
+            id="search-input"
+            class="input"
+            placeholder="Search events by title, club, or campus venue..."
+            oninput="renderParticipantEvents()"
+          />
+          <select id="category-filter" class="input select-sm" onchange="renderParticipantEvents()">
+            <option value="All">All Categories</option>
+            <option value="Tech">Tech &amp; Hackathon</option>
+            <option value="Workshop">Workshop &amp; Seminar</option>
+            <option value="Cultural">Cultural &amp; Fest</option>
+            <option value="Sports">Sports</option>
+          </select>
+        </div>
+
+        <div id="events-grid" class="events-grid"></div>
+      </div>
+
+      <!-- My Registrations & Updates Panel -->
+      <div id="panel-my-regs" class="panel">
+        <div class="lookup-bar">
+          <input
+            type="email"
+            id="reg-lookup-email"
+            class="input"
+            placeholder="Filter by your email or roll number (leave blank to view all)"
+            oninput="renderMyRegistrations()"
+          />
+        </div>
+
+        <div class="two-col">
+          <div>
+            <h3 class="section-title">Your Registered Events &amp; QR Passes</h3>
+            <div id="my-regs-list" class="stack-list"></div>
+          </div>
+          <div>
+            <h3 class="section-title">Official Campus Event Notices</h3>
+            <div id="global-updates-feed" class="stack-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ORGANISER / ADMIN VIEW ==================== -->
+    <section id="view-admin" class="view">
+      <!-- Analytics Dashboard Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Active Campus Events</span>
+          <strong id="stat-events" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Student Registrations</span>
+          <strong id="stat-regs" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Checked-In Attendees</span>
+          <strong id="stat-checkins" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Remaining Seats</span>
+          <strong id="stat-seats" class="stat-value">0</strong>
+        </div>
+      </div>
+
+      <!-- Admin Sub-navigation -->
+      <div class="sub-tabs admin-tabs">
+        <button id="atab-events" class="tab-btn active" onclick="switchAdminTab('events')">
+          Manage Events
+        </button>
+        <button id="atab-create" class="tab-btn" onclick="switchAdminTab('create')">
+          + Publish New Event
+        </button>
+        <button id="atab-participants" class="tab-btn" onclick="switchAdminTab('participants')">
+          Student Registrations
+        </button>
+      </div>
+
+      <!-- Manage Events Panel -->
+      <div id="panel-admin-events" class="panel active">
+        <div id="admin-events-list" class="stack-list"></div>
+      </div>
+
+      <!-- Create / Edit Event Panel -->
+      <div id="panel-admin-create" class="panel">
+        <div class="form-card">
+          <h3 id="form-title-heading">Publish New Campus Event</h3>
+          <form id="event-form" onsubmit="handleEventSubmit(event)">
+            <input type="hidden" id="edit-event-id" />
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="ev-title">Event Title *</label>
+                <input type="text" id="ev-title" class="input" required placeholder="e.g. AWS Cloud & AI Bootcamp" />
+              </div>
+
+              <div class="form-group">
+                <label for="ev-category">Category *</label>
+                <select id="ev-category" class="input" required>
+                  <option value="Tech">Tech &amp; Hackathon</option>
+                  <option value="Workshop">Workshop &amp; Seminar</option>
+                  <option value="Cultural">Cultural &amp; Fest</option>
+                  <option value="Sports">Sports</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="ev-club">Organising Club / Department *</label>
+                <input type="text" id="ev-club" class="input" required placeholder="e.g. AWS Student Builder Group / Dept. of CSE" />
+              </div>
+
+              <div class="form-group">
+                <label for="ev-date">Event Date *</label>
+                <input type="date" id="ev-date" class="input" required />
+              </div>
+
+              <div class="form-group">
+                <label for="ev-time">Time Slot *</label>
+                <input type="text" id="ev-time" class="input" required placeholder="e.g. 11:00 AM - 4:00 PM" />
+              </div>
+
+              <div class="form-group">
+                <label for="ev-venue">Campus Venue *</label>
+                <input type="text" id="ev-venue" class="input" required placeholder="e.g. Central Auditorium, Kohka Campus" />
+              </div>
+
+              <div class="form-group">
+                <label for="ev-capacity">Max Seat Capacity *</label>
+                <input type="number" id="ev-capacity" class="input" min="1" max="5000" required placeholder="e.g. 100" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ev-desc">Event Description &amp; Guidelines *</label>
+              <textarea id="ev-desc" class="input" rows="4" required placeholder="Add schedule, eligibility, prerequisites, or perks..."></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Publish to Campus Portal</button>
+              <button type="button" id="btn-cancel-edit" class="btn-secondary hidden" onclick="cancelEditEvent()">
+                Cancel Edit
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Manage Participants Panel -->
+      <div id="panel-admin-participants" class="panel">
+        <div class="toolbar">
+          <select id="admin-event-filter" class="input select-md" onchange="renderAdminParticipants()">
+            <option value="All">All Campus Events</option>
+          </select>
+          <button id="btn-export-csv" class="btn-primary" onclick="exportParticipantsCSV()">
+            Export Attendance CSV
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Pass ID</th>
+                <th>Student Name</th>
+                <th>Ref / Roll No &amp; Dept</th>
+                <th>Event</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="participants-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>Rungta EventHub</strong> — Built for Rungta International Skills University, Kohka, Bhilai</p>
+  </footer>
+
+  <!-- ==================== MODAL: EVENT DETAILS & REGISTRATION ==================== -->
+  <div id="event-modal" class="modal hidden" onclick="closeModalOnBackdrop(event, 'event-modal')">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('event-modal')">&times;</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DIGITAL QR PASS ==================== -->
+  <div id="pass-modal" class="modal hidden" onclick="closeModalOnBackdrop(event, 'pass-modal')">
+    <div class="modal-box modal-sm">
+      <button class="modal-close" onclick="closeModal('pass-modal')">&times;</button>
+      <div id="pass-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: POST ANNOUNCEMENT ==================== -->
+  <div id="announce-modal" class="modal hidden" onclick="closeModalOnBackdrop(event, 'announce-modal')">
+    <div class="modal-box modal-sm">
+      <button class="modal-close" onclick="closeModal('announce-modal')">&times;</button>
+      <h3>Post Official Event Notice</h3>
+      <p id="announce-event-name" class="muted" style="margin-bottom:0.75rem;"></p>
+      <form id="announce-form" onsubmit="handleAnnouncementSubmit(event)">
+        <input type="hidden" id="announce-event-id" />
+        <div class="form-group">
+          <label for="announce-text">Notice / Update Message *</label>
+          <textarea id="announce-text" class="input" rows="3" required placeholder="e.g. Reporting starts at 10:30 AM at Block B Seminar Hall."></textarea>
+        </div>
+        <button type="submit" class="btn-primary full-width">Broadcast Notice</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Manage Participants Panel -->
+      <div id="panel-admin-participants" class="panel">
+        <!-- Quick Gate Check-In Bar -->
+        <div class="quick-checkin-bar">
+          <input
+            type="text"
+            id="quick-checkin-input"
+            class="input"
+            placeholder="Quick Gate Check-In: Type Pass ID (e.g. RU-84921) or Roll No and press Enter..."
+            onkeydown="if(event.key==='Enter') handleQuickCheckIn()"
+          />
+          <button class="btn-success" onclick="handleQuickCheckIn()">Instant Check-In</button>
+        </div>
+
+        <!-- Filters & Export -->
+        <div class="toolbar">
+          <select id="admin-event-filter" class="input select-md" onchange="renderAdminParticipants()">
+            <option value="All">All Campus Events</option>
+          </select>
+          <input
+            type="text"
+            id="admin-participant-search"
+            class="input"
+            placeholder="Search student by name, roll no, or email..."
+            oninput="renderAdminParticipants()"
+          />
+          <select id="admin-status-filter" class="input select-sm" onchange="renderAdminParticipants()">
+            <option value="All">All Status</option>
+            <option value="Pending">Pending Only</option>
+            <option value="CheckedIn">Checked In Only</option>
+          </select>
+          <button id="btn-export-csv" class="btn-primary" onclick="exportParticipantsCSV()">
+            Export CSV
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Pass ID</th>
+                <th>Student Name</th>
+                <th>Ref / Roll No &amp; Dept</th>
+                <th>Event</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="participants-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
